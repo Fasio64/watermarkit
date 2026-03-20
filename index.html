@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WatermarkIt — Protect Your Photos Instantly</title>
+  <meta name="description" content="Add watermarks to your photos instantly. Free, no signup required. Text and logo watermarks with full customization." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <!-- Google AdSense — replace ca-pub-XXXXXXXXXXXXXXXX with your publisher ID -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c27;
+      --border: rgba(255,255,255,0.07);
+      --accent: #c8f05a;
+      --accent2: #5af0c8;
+      --text: #f0f0f5;
+      --muted: #6b6b80;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 40px;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 20px; font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .logo-mark {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: #000; font-weight: 900;
+    }
+    .logo span { color: var(--accent); }
+
+    .nav-badge {
+      font-size: 12px; padding: 4px 12px; border-radius: 20px;
+      background: rgba(200,240,90,0.1); border: 1px solid rgba(200,240,90,0.25);
+      color: var(--accent); font-weight: 500;
+    }
+
+    /* ── AD BANNER ── */
+    .ad-banner {
+      width: 100%; background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      padding: 10px; min-height: 90px;
+      position: relative; z-index: 1;
+    }
+    .ad-placeholder {
+      width: 728px; max-width: 100%; height: 90px;
+      background: var(--surface2); border: 1px dashed rgba(255,255,255,0.1);
+      border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 12px; letter-spacing: 1px;
+    }
+
+    /* ── LAYOUT ── */
+    .page-layout {
+      display: grid;
+      grid-template-columns: 1fr 160px;
+      gap: 0;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative; z-index: 1;
+    }
+
+    .main-col { min-width: 0; padding: 40px 32px 40px 0; }
+    .side-col { padding: 40px 0; }
+
+    /* ── AD SIDEBAR ── */
+    .ad-sidebar {
+      position: sticky; top: 100px;
+      width: 160px; min-height: 600px;
+      background: var(--surface2); border: 1px dashed rgba(255,255,255,0.1);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 11px; letter-spacing: 1px;
+      writing-mode: horizontal-tb; text-align: center;
+      flex-direction: column; gap: 8px;
+    }
+
+    /* ── HERO ── */
+    .hero { padding: 20px 0 36px; }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 14px; border-radius: 20px;
+      background: rgba(90,240,200,0.08); border: 1px solid rgba(90,240,200,0.2);
+      color: var(--accent2); font-size: 12px; font-weight: 500;
+      margin-bottom: 20px; letter-spacing: 0.5px;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 800; line-height: 1.05;
+      letter-spacing: -2px; margin-bottom: 16px;
+    }
+    h1 em { font-style: normal; color: var(--accent); }
+
+    .hero-sub {
+      color: var(--muted); font-size: 16px; max-width: 480px;
+      font-weight: 300; line-height: 1.7;
+    }
+
+    /* ── UPLOAD ZONE ── */
+    .upload-zone {
+      margin: 28px 0;
+      border: 2px dashed rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 48px 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      background: rgba(255,255,255,0.02);
+      position: relative; overflow: hidden;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(200,240,90,0.04);
+    }
+    .upload-zone.drag-over { transform: scale(1.01); }
+
+    .upload-icon {
+      width: 56px; height: 56px; margin: 0 auto 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(200,240,90,0.15), rgba(90,240,200,0.15));
+      display: flex; align-items: center; justify-content: center; font-size: 26px;
+    }
+    .upload-title {
+      font-family: var(--font-display); font-size: 18px;
+      font-weight: 700; margin-bottom: 6px;
+    }
+    .upload-sub { color: var(--muted); font-size: 13px; }
+    .upload-zone input { display: none; }
+
+    /* ── STATS ROW ── */
+    .stats-row {
+      display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap;
+    }
+    .stat {
+      flex: 1; min-width: 100px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px; text-align: center;
+    }
+    .stat-num {
+      font-family: var(--font-display); font-size: 22px;
+      font-weight: 800; color: var(--accent);
+    }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: 0.5px; }
+
+    /* ── EDITOR ── */
+    #editor { display: none; }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* ── CANVAS PREVIEW ── */
+    .canvas-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+      aspect-ratio: 4/3; display: flex;
+      align-items: center; justify-content: center;
+      position: relative;
+    }
+    #preview-canvas {
+      max-width: 100%; max-height: 100%;
+      object-fit: contain; border-radius: 4px;
+    }
+    .canvas-empty {
+      color: var(--muted); font-size: 13px; text-align: center;
+    }
+
+    /* ── CONTROLS ── */
+    .controls {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .ctrl-group label {
+      display: block; font-size: 11px; font-weight: 500;
+      color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .ctrl-tabs {
+      display: flex; gap: 4px; background: var(--surface2);
+      border-radius: 8px; padding: 3px;
+    }
+    .ctrl-tab {
+      flex: 1; padding: 7px; border-radius: 6px; border: none;
+      background: transparent; color: var(--muted); font-size: 13px;
+      cursor: pointer; transition: all 0.2s; font-family: var(--font-body);
+      font-weight: 500;
+    }
+    .ctrl-tab.active {
+      background: var(--surface); color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+
+    input[type="text"], input[type="range"], select {
+      width: 100%; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); padding: 9px 12px; font-size: 14px;
+      font-family: var(--font-body); outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
+    select option { background: var(--surface2); }
+
+    input[type="range"] {
+      padding: 0; height: 4px; cursor: pointer; appearance: none;
+      border: none; background: var(--surface2); border-radius: 2px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--accent); cursor: pointer;
+    }
+
+    .range-row { display: flex; align-items: center; gap: 10px; }
+    .range-val {
+      min-width: 36px; text-align: right; font-size: 12px;
+      color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+
+    .color-row { display: flex; align-items: center; gap: 10px; }
+    input[type="color"] {
+      width: 40px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface2); cursor: pointer; padding: 3px;
+    }
+
+    .position-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 4px;
+    }
+    .pos-btn {
+      aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface2); cursor: pointer; transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center; font-size: 10px;
+      color: var(--muted);
+    }
+    .pos-btn:hover { border-color: rgba(200,240,90,0.4); }
+    .pos-btn.active { background: rgba(200,240,90,0.15); border-color: var(--accent); color: var(--accent); }
+
+    .logo-upload-btn {
+      width: 100%; padding: 10px; border-radius: 8px;
+      background: var(--surface2); border: 1px dashed rgba(255,255,255,0.15);
+      color: var(--muted); font-size: 13px; cursor: pointer; text-align: center;
+      transition: all 0.2s; font-family: var(--font-body);
+    }
+    .logo-upload-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── ACTIONS ── */
+    .action-row { display: flex; gap: 10px; }
+
+    .btn-primary {
+      flex: 1; padding: 13px; border-radius: 10px;
+      background: var(--accent); border: none; color: #000;
+      font-family: var(--font-display); font-size: 14px; font-weight: 700;
+      cursor: pointer; letter-spacing: 0.3px;
+      transition: all 0.2s; display: flex; align-items: center;
+      justify-content: center; gap: 6px;
+    }
+    .btn-primary:hover { background: #d4f56a; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      padding: 13px 18px; border-radius: 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--font-display);
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.2); }
+
+    /* ── BATCH ── */
+    .batch-section { margin-top: 28px; }
+    .batch-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .batch-title {
+      font-family: var(--font-display); font-size: 16px; font-weight: 700;
+    }
+    .batch-count {
+      font-size: 12px; color: var(--muted);
+      background: var(--surface2); border-radius: 20px;
+      padding: 3px 10px;
+    }
+
+    .batch-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 8px;
+    }
+    .batch-thumb {
+      aspect-ratio: 1; border-radius: 8px; overflow: hidden;
+      position: relative; cursor: pointer;
+      border: 2px solid transparent; transition: border-color 0.2s;
+    }
+    .batch-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .batch-thumb.done::after {
+      content: '✓'; position: absolute; inset: 0;
+      background: rgba(200,240,90,0.7); display: flex;
+      align-items: center; justify-content: center;
+      font-size: 20px; color: #000; font-weight: 900;
+    }
+    .batch-thumb.active { border-color: var(--accent); }
+
+    .batch-add {
+      aspect-ratio: 1; border-radius: 8px; border: 1px dashed rgba(255,255,255,0.15);
+      background: var(--surface2); cursor: pointer; display: flex;
+      align-items: center; justify-content: center; font-size: 22px; color: var(--muted);
+      transition: all 0.2s;
+    }
+    .batch-add:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-download-all {
+      margin-top: 14px; width: 100%;
+      padding: 12px; border-radius: 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--font-display);
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-download-all:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-download-all:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── FEATURES ── */
+    .features { padding: 48px 0 24px; }
+    .features-title {
+      font-family: var(--font-display); font-size: 28px;
+      font-weight: 800; letter-spacing: -1px; margin-bottom: 24px;
+    }
+    .features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+      transition: border-color 0.2s;
+    }
+    .feature-card:hover { border-color: rgba(200,240,90,0.25); }
+    .feature-icon { font-size: 22px; margin-bottom: 10px; }
+    .feature-name {
+      font-family: var(--font-display); font-size: 15px;
+      font-weight: 700; margin-bottom: 6px;
+    }
+    .feature-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border); padding: 24px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      color: var(--muted); font-size: 12px; position: relative; z-index: 1;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .page-layout { grid-template-columns: 1fr; }
+      .side-col { display: none; }
+      .editor-grid { grid-template-columns: 1fr; }
+      .main-col { padding: 24px 0; }
+      nav { padding: 14px 20px; }
+      footer { padding: 20px; }
+    }
+
+    @media (max-width: 600px) {
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      h1 { letter-spacing: -1px; }
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero { animation: fadeUp 0.5s ease both; }
+    .upload-zone { animation: fadeUp 0.5s 0.1s ease both; }
+    .stats-row { animation: fadeUp 0.5s 0.2s ease both; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <div class="logo-mark">W</div>
+    Watermark<span>It</span>
+  </div>
+  <div class="nav-badge">100% Free</div>
+</nav>
+
+<!-- TOP AD BANNER -->
+<div class="ad-banner">
+  <!-- Replace with real AdSense unit -->
+  <div class="ad-placeholder">ADVERTISEMENT · 728×90</div>
+</div>
+
+<!-- PAGE LAYOUT -->
+<div class="page-layout">
+  <div class="main-col">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-tag">✦ No signup · No limits · No cost</div>
+      <h1>Protect your photos<br /><em>instantly.</em></h1>
+      <p class="hero-sub">Upload your image, customise your watermark, download in seconds. Text or logo. Single or batch. Completely free.</p>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Free forever</div></div>
+      <div class="stat"><div class="stat-num">0</div><div class="stat-label">Signup needed</div></div>
+      <div class="stat"><div class="stat-num">100</div><div class="stat-label">Max batch size</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Client-side</div></div>
+    </div>
+
+    <!-- UPLOAD ZONE (initial) -->
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="file-input" accept="image/*" multiple />
+      <div class="upload-icon">📸</div>
+      <div class="upload-title">Drop your image here</div>
+      <div class="upload-sub">or click to browse · PNG, JPG, WebP · up to 100 files</div>
+    </div>
+
+    <!-- EDITOR -->
+    <div id="editor">
+      <div class="editor-grid">
+
+        <!-- CANVAS PREVIEW -->
+        <div>
+          <div class="canvas-wrap">
+            <canvas id="preview-canvas"></canvas>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button class="btn-secondary" id="change-image-btn" style="font-size:13px; padding:9px 14px;">↩ Change image</button>
+            <button class="btn-primary" id="download-btn" style="font-size:13px; padding:9px 14px;">⬇ Download</button>
+          </div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="controls">
+
+          <!-- Mode tabs -->
+          <div class="ctrl-group">
+            <label>Watermark type</label>
+            <div class="ctrl-tabs">
+              <button class="ctrl-tab active" data-mode="text">Text</button>
+              <button class="ctrl-tab" data-mode="logo">Logo / Image</button>
+            </div>
+          </div>
+
+          <!-- Text controls -->
+          <div id="text-controls">
+            <div class="ctrl-group">
+              <label>Text</label>
+              <input type="text" id="wm-text" value="© YourName" />
+            </div>
+            <div class="ctrl-group">
+              <label>Font</label>
+              <select id="wm-font">
+                <option value="Georgia, serif">Georgia</option>
+                <option value="'Times New Roman', serif">Times New Roman</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="'Helvetica Neue', sans-serif">Helvetica</option>
+                <option value="'Courier New', monospace">Courier New</option>
+                <option value="Impact, sans-serif">Impact</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <label>Size</label>
+              <div class="range-row">
+                <input type="range" id="wm-size" min="12" max="120" value="48" />
+                <span class="range-val" id="wm-size-val">48px</span>
+              </div>
+            </div>
+            <div class="ctrl-group">
+              <label>Color</label>
+              <div class="color-row">
+                <input type="color" id="wm-color" value="#ffffff" />
+                <span id="wm-color-val" style="font-size:13px; color:var(--muted)">#ffffff</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Logo controls -->
+          <div id="logo-controls" style="display:none;">
+            <div class="ctrl-group">
+              <label>Logo image</label>
+              <input type="file" id="logo-input" accept="image/*" style="display:none;" />
+              <button class="logo-upload-btn" id="logo-upload-btn">+ Upload logo / PNG with transparency</button>
+              <div id="logo-name" style="font-size:12px; color:var(--accent); margin-top:6px; display:none;"></div>
+            </div>
+            <div class="ctrl-group">
+              <label>Size</label>
+              <div class="range-row">
+                <input type="range" id="logo-size" min="5" max="80" value="20" />
+                <span class="range-val" id="logo-size-val">20%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shared controls -->
+          <div class="ctrl-group">
+            <label>Opacity</label>
+            <div class="range-row">
+              <input type="range" id="wm-opacity" min="5" max="100" value="50" />
+              <span class="range-val" id="wm-opacity-val">50%</span>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <label>Rotation</label>
+            <div class="range-row">
+              <input type="range" id="wm-rotation" min="-90" max="90" value="-30" />
+              <span class="range-val" id="wm-rotation-val">-30°</span>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <label>Position</label>
+            <div class="position-grid" id="position-grid">
+              <button class="pos-btn" data-pos="top-left">↖</button>
+              <button class="pos-btn" data-pos="top-center">↑</button>
+              <button class="pos-btn" data-pos="top-right">↗</button>
+              <button class="pos-btn" data-pos="center-left">←</button>
+              <button class="pos-btn active" data-pos="center">●</button>
+              <button class="pos-btn" data-pos="center-right">→</button>
+              <button class="pos-btn" data-pos="bottom-left">↙</button>
+              <button class="pos-btn" data-pos="bottom-center">↓</button>
+              <button class="pos-btn" data-pos="bottom-right">↘</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <label>Repeat</label>
+            <div class="ctrl-tabs">
+              <button class="ctrl-tab active" data-repeat="single">Single</button>
+              <button class="ctrl-tab" data-repeat="tile">Tile</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- BATCH SECTION -->
+      <div class="batch-section" id="batch-section" style="display:none;">
+        <div class="batch-header">
+          <div class="batch-title">Batch</div>
+          <div class="batch-count" id="batch-count">0 images</div>
+        </div>
+        <div class="batch-grid" id="batch-grid">
+          <div class="batch-add" id="batch-add">+</div>
+        </div>
+        <input type="file" id="batch-input" accept="image/*" multiple style="display:none;" />
+        <button class="btn-download-all" id="download-all-btn" disabled>⬇ Download all as ZIP</button>
+      </div>
+
+    </div><!-- /editor -->
+
+    <!-- FEATURES -->
+    <div class="features">
+      <div class="features-title">Everything you need, nothing you don't.</div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-name">Instant preview</div>
+          <div class="feature-desc">See changes live as you tweak — no delays, no re-uploading.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <div class="feature-name">Private by design</div>
+          <div class="feature-desc">Everything runs in your browser. Your images never leave your device.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🖼️</div>
+          <div class="feature-name">Text & logo marks</div>
+          <div class="feature-desc">Use custom text or upload a PNG logo with transparency support.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📦</div>
+          <div class="feature-name">Batch processing</div>
+          <div class="feature-desc">Apply the same watermark to up to 100 images at once.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <div class="feature-name">Full customisation</div>
+          <div class="feature-desc">Font, size, colour, opacity, rotation, position — all yours to control.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💾</div>
+          <div class="feature-name">Full resolution output</div>
+          <div class="feature-desc">Downloads are always at the original image resolution — no compression.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-col -->
+
+  <!-- SIDEBAR AD -->
+  <div class="side-col">
+    <!-- Replace with real AdSense unit -->
+    <div class="ad-sidebar">
+      <div>ADVERTISEMENT</div>
+      <div style="font-size:10px; margin-top:4px;">160×600</div>
+    </div>
+  </div>
+
+</div><!-- /page-layout -->
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2026 WatermarkIt · Free forever</div>
+  <div>Your images never leave your browser</div>
+</footer>
+
+<!-- JSZip for batch downloads -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script>
+// ── STATE ──
+const state = {
+  mode: 'text',       // 'text' | 'logo'
+  position: 'center',
+  repeat: 'single',
+  images: [],         // { file, img } for batch
+  activeIdx: 0,
+  logoImg: null,
+};
+
+// ── DOM REFS ──
+const uploadZone = document.getElementById('upload-zone');
+const fileInput  = document.getElementById('file-input');
+const editor     = document.getElementById('editor');
+const canvas     = document.getElementById('preview-canvas');
+const ctx        = canvas.getContext('2d');
+
+const wmText     = document.getElementById('wm-text');
+const wmFont     = document.getElementById('wm-font');
+const wmSize     = document.getElementById('wm-size');
+const wmSizeVal  = document.getElementById('wm-size-val');
+const wmColor    = document.getElementById('wm-color');
+const wmColorVal = document.getElementById('wm-color-val');
+const wmOpacity  = document.getElementById('wm-opacity');
+const wmOpacityVal = document.getElementById('wm-opacity-val');
+const wmRotation = document.getElementById('wm-rotation');
+const wmRotationVal = document.getElementById('wm-rotation-val');
+const logoSize   = document.getElementById('logo-size');
+const logoSizeVal= document.getElementById('logo-size-val');
+
+// ── UPLOAD ──
+uploadZone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => loadFiles(e.target.files));
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('drag-over'); loadFiles(e.dataTransfer.files); });
+
+function loadFiles(files) {
+  if (!files.length) return;
+  state.images = [];
+  const arr = Array.from(files).slice(0, 100);
+  let loaded = 0;
+  arr.forEach((file, i) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      state.images.push({ file, img, url });
+      loaded++;
+      if (loaded === arr.length) {
+        state.activeIdx = 0;
+        showEditor();
+      }
+    };
+    img.src = url;
+  });
+}
+
+function showEditor() {
+  uploadZone.style.display = 'none';
+  editor.style.display = 'block';
+  if (state.images.length > 1) {
+    document.getElementById('batch-section').style.display = 'block';
+    renderBatchGrid();
+  }
+  renderCanvas();
+}
+
+document.getElementById('change-image-btn').addEventListener('click', () => {
+  uploadZone.style.display = '';
+  editor.style.display = 'none';
+  document.getElementById('batch-section').style.display = 'none';
+  state.images = [];
+  fileInput.value = '';
+});
+
+// ── MODE TABS ──
+document.querySelectorAll('.ctrl-tab[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.ctrl-tab[data-mode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode = btn.dataset.mode;
+    document.getElementById('text-controls').style.display = state.mode === 'text' ? '' : 'none';
+    document.getElementById('logo-controls').style.display = state.mode === 'logo' ? '' : 'none';
+    renderCanvas();
+  });
+});
+
+// ── REPEAT TABS ──
+document.querySelectorAll('.ctrl-tab[data-repeat]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.ctrl-tab[data-repeat]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.repeat = btn.dataset.repeat;
+    renderCanvas();
+  });
+});
+
+// ── POSITION GRID ──
+document.querySelectorAll('.pos-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pos-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.position = btn.dataset.pos;
+    renderCanvas();
+  });
+});
+
+// ── LOGO UPLOAD ──
+document.getElementById('logo-upload-btn').addEventListener('click', () => document.getElementById('logo-input').click());
+document.getElementById('logo-input').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const img = new Image();
+  img.onload = () => { state.logoImg = img; document.getElementById('logo-name').textContent = file.name; document.getElementById('logo-name').style.display = ''; renderCanvas(); };
+  img.src = URL.createObjectURL(file);
+});
+
+// ── RANGE / COLOR INPUTS ──
+wmText.addEventListener('input', renderCanvas);
+wmFont.addEventListener('change', renderCanvas);
+wmSize.addEventListener('input', () => { wmSizeVal.textContent = wmSize.value + 'px'; renderCanvas(); });
+wmColor.addEventListener('input', () => { wmColorVal.textContent = wmColor.value; renderCanvas(); });
+wmOpacity.addEventListener('input', () => { wmOpacityVal.textContent = wmOpacity.value + '%'; renderCanvas(); });
+wmRotation.addEventListener('input', () => { wmRotationVal.textContent = wmRotation.value + '°'; renderCanvas(); });
+logoSize.addEventListener('input', () => { logoSizeVal.textContent = logoSize.value + '%'; renderCanvas(); });
+
+// ── RENDER CANVAS ──
+function renderCanvas(imgObj = null) {
+  const src = imgObj || state.images[state.activeIdx];
+  if (!src) return;
+  const img = src.img;
+  canvas.width  = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0);
+  applyWatermark(ctx, canvas.width, canvas.height);
+}
+
+function applyWatermark(c, w, h) {
+  const opacity  = parseFloat(wmOpacity.value) / 100;
+  const rotation = (parseFloat(wmRotation.value) * Math.PI) / 180;
+  c.save();
+  c.globalAlpha = opacity;
+
+  if (state.repeat === 'tile') {
+    drawTiled(c, w, h, rotation);
+  } else {
+    drawSingle(c, w, h, rotation);
+  }
+  c.restore();
+}
+
+function getWatermarkSize(w, h) {
+  if (state.mode === 'text') {
+    return { wmW: null, wmH: parseFloat(wmSize.value) };
+  } else if (state.logoImg) {
+    const ratio = parseFloat(logoSize.value) / 100;
+    const lw = w * ratio;
+    const lh = lw * (state.logoImg.naturalHeight / state.logoImg.naturalWidth);
+    return { wmW: lw, wmH: lh };
+  }
+  return { wmW: 0, wmH: 0 };
+}
+
+function getPosition(pos, w, h, wmW, wmH) {
+  const pad = 20;
+  const map = {
+    'top-left':      { x: pad + wmW/2,       y: pad + wmH/2 },
+    'top-center':    { x: w/2,               y: pad + wmH/2 },
+    'top-right':     { x: w - pad - wmW/2,   y: pad + wmH/2 },
+    'center-left':   { x: pad + wmW/2,       y: h/2 },
+    'center':        { x: w/2,               y: h/2 },
+    'center-right':  { x: w - pad - wmW/2,   y: h/2 },
+    'bottom-left':   { x: pad + wmW/2,       y: h - pad - wmH/2 },
+    'bottom-center': { x: w/2,               y: h - pad - wmH/2 },
+    'bottom-right':  { x: w - pad - wmW/2,   y: h - pad - wmH/2 },
+  };
+  return map[pos] || map['center'];
+}
+
+function drawSingle(c, w, h, rotation) {
+  if (state.mode === 'text') {
+    const fontSize = parseFloat(wmSize.value);
+    c.font = `${fontSize}px ${wmFont.value}`;
+    const metrics = c.measureText(wmText.value);
+    const tw = metrics.width, th = fontSize;
+    const { x, y } = getPosition(state.position, w, h, tw, th);
+    c.translate(x, y);
+    c.rotate(rotation);
+    c.fillStyle = wmColor.value;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(wmText.value, 0, 0);
+  } else if (state.logoImg) {
+    const { wmW, wmH } = getWatermarkSize(w, h);
+    const { x, y } = getPosition(state.position, w, h, wmW, wmH);
+    c.translate(x, y);
+    c.rotate(rotation);
+    c.drawImage(state.logoImg, -wmW/2, -wmH/2, wmW, wmH);
+  }
+}
+
+function drawTiled(c, w, h, rotation) {
+  const gap = 80;
+  if (state.mode === 'text') {
+    const fontSize = parseFloat(wmSize.value);
+    c.font = `${fontSize}px ${wmFont.value}`;
+    const tw = c.measureText(wmText.value).width;
+    const th = fontSize;
+    const stepX = tw + gap * 2;
+    const stepY = th + gap;
+    for (let x = -stepX; x < w + stepX; x += stepX) {
+      for (let y = -stepY; y < h + stepY; y += stepY) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rotation);
+        c.fillStyle = wmColor.value;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(wmText.value, 0, 0);
+        c.restore();
+      }
+    }
+  } else if (state.logoImg) {
+    const { wmW, wmH } = getWatermarkSize(w, h);
+    const stepX = wmW + gap * 2;
+    const stepY = wmH + gap;
+    for (let x = -stepX; x < w + stepX; x += stepX) {
+      for (let y = -stepY; y < h + stepY; y += stepY) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rotation);
+        c.drawImage(state.logoImg, -wmW/2, -wmH/2, wmW, wmH);
+        c.restore();
+      }
+    }
+  }
+}
+
+// ── DOWNLOAD SINGLE ──
+document.getElementById('download-btn').addEventListener('click', () => {
+  const link = document.createElement('a');
+  const name = state.images[state.activeIdx]?.file?.name || 'watermarked.png';
+  link.download = 'wm_' + name;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+});
+
+// ── BATCH GRID ──
+function renderBatchGrid() {
+  const grid = document.getElementById('batch-grid');
+  grid.innerHTML = '';
+  state.images.forEach((item, i) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'batch-thumb' + (i === state.activeIdx ? ' active' : '');
+    const img = document.createElement('img');
+    img.src = item.url;
+    thumb.appendChild(img);
+    thumb.addEventListener('click', () => {
+      state.activeIdx = i;
+      document.querySelectorAll('.batch-thumb').forEach((t,j) => t.classList.toggle('active', j===i));
+      renderCanvas();
+    });
+    grid.appendChild(thumb);
+  });
+  const addBtn = document.createElement('div');
+  addBtn.className = 'batch-add';
+  addBtn.textContent = '+';
+  addBtn.addEventListener('click', () => document.getElementById('batch-input').click());
+  grid.appendChild(addBtn);
+  document.getElementById('batch-count').textContent = state.images.length + ' image' + (state.images.length !== 1 ? 's' : '');
+  document.getElementById('download-all-btn').disabled = false;
+}
+
+document.getElementById('batch-input').addEventListener('change', e => {
+  const newFiles = Array.from(e.target.files);
+  let loaded = 0;
+  newFiles.forEach(file => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      if (state.images.length < 100) state.images.push({ file, img, url });
+      loaded++;
+      if (loaded === newFiles.length) renderBatchGrid();
+    };
+    img.src = url;
+  });
+});
+
+// ── DOWNLOAD ALL ──
+document.getElementById('download-all-btn').addEventListener('click', async () => {
+  const btn = document.getElementById('download-all-btn');
+  btn.textContent = '⏳ Processing…'; btn.disabled = true;
+  const zip = new JSZip();
+  const offCanvas = document.createElement('canvas');
+  const offCtx = offCanvas.getContext('2d');
+
+  for (let i = 0; i < state.images.length; i++) {
+    const { img, file } = state.images[i];
+    offCanvas.width  = img.naturalWidth;
+    offCanvas.height = img.naturalHeight;
+    offCtx.clearRect(0, 0, offCanvas.width, offCanvas.height);
+    offCtx.drawImage(img, 0, 0);
+    const savedAlpha = offCtx.globalAlpha;
+    applyWatermarkToCtx(offCtx, offCanvas.width, offCanvas.height);
+    offCtx.globalAlpha = savedAlpha;
+    const blob = await new Promise(res => offCanvas.toBlob(res, 'image/png'));
+    zip.file('wm_' + (file.name || `image_${i}.png`), blob);
+    // Mark done
+    const thumbs = document.querySelectorAll('.batch-thumb');
+    if (thumbs[i]) thumbs[i].classList.add('done');
+  }
+
+  const content = await zip.generateAsync({ type: 'blob' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(content);
+  link.download = 'watermarked_images.zip';
+  link.click();
+  btn.textContent = '⬇ Download all as ZIP'; btn.disabled = false;
+});
+
+function applyWatermarkToCtx(c, w, h) {
+  const opacity  = parseFloat(wmOpacity.value) / 100;
+  const rotation = (parseFloat(wmRotation.value) * Math.PI) / 180;
+  c.save();
+  c.globalAlpha = opacity;
+  if (state.repeat === 'tile') drawTiledToCtx(c, w, h, rotation);
+  else drawSingleToCtx(c, w, h, rotation);
+  c.restore();
+}
+
+function drawSingleToCtx(c, w, h, rotation) {
+  if (state.mode === 'text') {
+    const fontSize = parseFloat(wmSize.value);
+    c.font = `${fontSize}px ${wmFont.value}`;
+    const tw = c.measureText(wmText.value).width;
+    const { x, y } = getPosition(state.position, w, h, tw, fontSize);
+    c.translate(x, y); c.rotate(rotation);
+    c.fillStyle = wmColor.value; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(wmText.value, 0, 0);
+  } else if (state.logoImg) {
+    const { wmW, wmH } = getWatermarkSize(w, h);
+    const { x, y } = getPosition(state.position, w, h, wmW, wmH);
+    c.translate(x, y); c.rotate(rotation);
+    c.drawImage(state.logoImg, -wmW/2, -wmH/2, wmW, wmH);
+  }
+}
+
+function drawTiledToCtx(c, w, h, rotation) {
+  const gap = 80;
+  if (state.mode === 'text') {
+    const fontSize = parseFloat(wmSize.value);
+    c.font = `${fontSize}px ${wmFont.value}`;
+    const tw = c.measureText(wmText.value).width;
+    const stepX = tw + gap * 2, stepY = fontSize + gap;
+    for (let x = -stepX; x < w + stepX; x += stepX) {
+      for (let y = -stepY; y < h + stepY; y += stepY) {
+        c.save(); c.translate(x, y); c.rotate(rotation);
+        c.fillStyle = wmColor.value; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(wmText.value, 0, 0); c.restore();
+      }
+    }
+  } else if (state.logoImg) {
+    const { wmW, wmH } = getWatermarkSize(w, h);
+    const stepX = wmW + gap * 2, stepY = wmH + gap;
+    for (let x = -stepX; x < w + stepX; x += stepX) {
+      for (let y = -stepY; y < h + stepY; y += stepY) {
+        c.save(); c.translate(x, y); c.rotate(rotation);
+        c.drawImage(state.logoImg, -wmW/2, -wmH/2, wmW, wmH); c.restore();
+      }
+    }
+  }
+}
+</script>
+</body>
+</html>
